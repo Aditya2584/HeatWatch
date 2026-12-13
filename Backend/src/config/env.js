@@ -11,4 +11,26 @@ export const config = {
     apiKey: process.env.FORTYGUARD_API_KEY || '',
     timeoutMs: Number(process.env.FORTYGUARD_TIMEOUT_MS) || 15000,
   },
+  mcp: {
+    url:
+      process.env.FORTYGUARD_MCP_URL || 'https://tos-mcp.app.fortyguard.com/mcp',
+    timeoutMs: Number(process.env.FORTYGUARD_MCP_TIMEOUT_MS) || 20000,
+  },
+  llm: {
+    provider: process.env.LLM_PROVIDER || '',
+    apiKey:
+      process.env.LLM_API_KEY ||
+      process.env.OPENAI_API_KEY ||
+      process.env.GEMINI_API_KEY ||
+      '',
+    model: process.env.LLM_MODEL || '',
+    baseUrl: process.env.LLM_BASE_URL || '',
+  },
+  chat: {
+    confirmationTtlMs:
+      Number(process.env.CHAT_CONFIRMATION_TTL_MS) || 5 * 60 * 1000,
+    rateLimitWindowMs:
+      Number(process.env.CHAT_RATE_LIMIT_WINDOW_MS) || 60 * 1000,
+    rateLimitMaxRequests: Number(process.env.CHAT_RATE_LIMIT_MAX) || 30,
+  },
 };

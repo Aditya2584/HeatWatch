@@ -10,7 +10,8 @@ import { HeatmapAnalytics } from './components/HeatmapAnalytics.jsx';
 import { FeatureDetails } from './components/FeatureDetails.jsx';
 import { LoadingState } from './components/LoadingState.jsx';
 import { EmptyState } from './components/EmptyState.jsx';
-import { NAV_ITEMS } from './data/navigation.js';
+import { AiAssistant } from './components/AiAssistant.jsx';
+import { getPageIdFromPath, NAV_ITEMS } from './data/navigation.js';
 import { buildHeatmapPayload, getCityById } from './data/cities.js';
 import {
   checkBackendHealth,
@@ -26,8 +27,31 @@ import { downloadAnalysisReport } from './utils/reportExport.js';
 import { TASK_STATES } from './utils/taskState.js';
 
 function App() {
-  const [activePage, setActivePage] = useState('overview');
+  const [activePage, setActivePage] = useState(() =>
+    typeof window !== 'undefined'
+      ? getPageIdFromPath(window.location.pathname)
+      : 'overview'
+  );
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const handleSelectPage = useCallback((pageId) => {
+    setActivePage(pageId);
+    if (typeof window !== 'undefined') {
+      const target = NAV_ITEMS.find((item) => item.id === pageId);
+      if (target && window.location.pathname !== target.path) {
+        window.history.pushState({}, '', target.path);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const onPopState = () => {
+      setActivePage(getPageIdFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const [selectedCityId, setSelectedCityId] = useState('new-york');
   const [date, setDate] = useState('2024-07-15');
@@ -166,7 +190,7 @@ function App() {
     <div className="flex min-h-screen bg-slate-950 text-slate-100">
       <Sidebar
         activePage={activePage}
-        onSelectPage={setActivePage}
+        onSelectPage={handleSelectPage}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />
@@ -191,6 +215,13 @@ function App() {
             <EmptyState
               title={`${activeNav.label} — Upcoming Milestone`}
               description="This section is reserved for a later milestone and does not contain placeholder data."
+            />
+          ) : activePage === 'assistant' ? (
+            <AiAssistant
+              onOpenActivityId={(id) => {
+                setActivityId(id);
+                handleSelectPage('overview');
+              }}
             />
           ) : (
             <>
